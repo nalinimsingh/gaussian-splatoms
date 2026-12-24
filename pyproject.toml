@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gaussian-splatoms"
+version = "1.0.0"
+description = "Reconstruct atoms directly from electron tomography tilt series with Gaussian splatting"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { file = "LICENSE" }
+dependencies = ["numpy", "scipy", "torch"]        # and the nerfstudio and gsplat forks, see README.md
+
+[project.optional-dependencies]
+paper = ["abtem==1.0.0b34", "ase", "scikit-learn", "matplotlib"]
+
+[project.scripts]
+gaussian-splatoms = "gaussian_splatoms.cli:main"
+
+[tool.setuptools]
+packages = ["gaussian_splatoms"]

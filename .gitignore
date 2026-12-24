@@ -1,13 +1,24 @@
-*.h5
-*.json
+# --- Python / tooling ---
+__pycache__/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+.mplcache/
+.claude/
+.cursor/
+
+# --- Generated results ---
+/outputs/
+wandb/
+
+# --- Large binary files anywhere ---
+*.ckpt
 *.npy
 *.npz
-*.png
-*.pyc
-*.txt
+*.h5
+*.tvh5
+*.mat
+*.zip
+*.mp4
+*.gif
 *.log
-*.yaml
-*.yml
-*.ckpt
-*.wandb
-*latest-run
