@@ -9,6 +9,7 @@ __pycache__/
 
 # --- Generated results ---
 /outputs/
+/example/results*/
 /paper_analysis/*/data/
 /paper_analysis/*/runs/
 /paper_analysis/*/figures/
@@ -18,6 +19,7 @@ wandb/
 # --- Large binary files anywhere ---
 *.ckpt
 *.npy
+!/example/*.npy
 *.npz
 *.h5
 *.tvh5
