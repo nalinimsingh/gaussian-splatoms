@@ -9,6 +9,10 @@ __pycache__/
 
 # --- Generated results ---
 /outputs/
+/paper_analysis/*/data/
+/paper_analysis/*/runs/
+/paper_analysis/*/figures/
+/paper_analysis/simulation/baselines/*/*/
 wandb/
 
 # --- Large binary files anywhere ---
