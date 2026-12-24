@@ -1,4 +1,4 @@
-# Gaussian Splatoms
+# Gaussian Splatoms 🫟
 
 Gaussian Splatoms solves for a 3D atomic structure from a series of electron
 tomography projections acquired at a range of tilt angles.
