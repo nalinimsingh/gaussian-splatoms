@@ -1,49 +1,93 @@
-# Gaussian Atoms
+# Gaussian Splatoms
 
-A Gaussian Parameterization for Direct Atomic Structure Identification in Electron Tomography
+Gaussian Splatoms solves for a 3D atomic structure from a series of electron
+tomography projections acquired at a range of tilt angles.
 
-keywords: atomic electron tomography, Gaussian splatting
+Conventional approaches first solve for a volume and then postprocess to
+identify atoms. Gaussian Splatoms instead directly solves for the atoms. This
+improves robustness to missing measurements and noise.
 
-## Dependencies
+Read more in our [paper](https://arxiv.org/abs/2611.23444).
 
-All dependencies required to run this code are specified in `environment.yml`. To create an anaconda environment with those dependencies installed, run `conda env create --name <env> --file environment.yml`. 
+## Installation
 
-This command will automatically install the appropriate nerfstudio and gsplat dependencies, which are notably _not_ the original nerfstudio implementations. Our version is specific to the parallel beam tomography forward model in AET and includes configurable options to enforce physical constraints (atomic isotropy and minimum interatomic distances). If you have a previously existing nerfstudio/gsplat installation, you may need to resolve the resulting conflict.
+Requires Linux and an NVIDIA GPU.
 
-You will also need to add this repo to your python path (if you're using conda, `conda-develop /path/to/gaussian-atoms/`).
-
-## Workflow
-
-The complete workflow from atomic structure files to reconstructed volumes is demonstrated in `analysis/example/example.ipynb`. This notebook shows how to:
-1. Simulate AET projections from atomic structure files
-2. Train a Gaussian splatting model to fit the projections
-3. Load and visualize the reconstruction
-4. Compare results with classical baseline methods (FBP and SART)
-
-## Components
-The workflow consists of several components that can be used independently:
-
-**Data Preparation:**
-- `data/make_tomo_projections.py`: Simulates electron microscopy projections from atomic structure files (.xyz format) with configurable noise and blur parameters
-- `data/make_nerfstudio_format.py`: Converts projection arrays into nerfstudio format, creating the necessary directory structure and `transforms.json` file
-
-**Training:**
-- Training is performed using nerfstudio's `splatfacto` method. 
-
-Example training command:
 ```bash
-ns-train splatfacto --data /path/to/projections \
-    --vis wandb --experiment-name $job_name$ --project-name $project_name$
+git clone --recursive https://github.com/nalinimsingh/gaussian-splatoms
+cd gaussian-splatoms
+conda env create -f environment.yml
+conda activate gaussian-splatoms
+pip install --no-build-isolation -e ./gsplat
+pip install -e ./nerfstudio -e .
 ```
 
-**Baseline Comparisons:**
-- `baselines/classical_baselines.py`: Implements classical reconstruction baselines (Filtered Backprojection and SART) for comparison against the Gaussian Splatting approach
+`gsplat/` and `nerfstudio/` are our own versions of these libraries, which
+implement a parallel-beam tomography model and incorporate atomic priors. If
+you've previously installed the base implementations of these libraries, those
+will not work.
 
-## Paper
+## Reconstruct your data
 
-If you use the ideas or implementation in this repository, please cite our paper:
-
+```bash
+gaussian-splatoms reconstruct projections.npy angles.npy \
+    --pixel-size 0.37 --align --out results
 ```
+
+| input | |
+|---|---|
+| `projections.npy` | images (views, rows, columns) with the tilt axis along the rows |
+| `angles.npy` | tilt angles in degrees (views); or, if refined angles are available, three per image about xyz (views, 3) |
+| `--pixel-size` | in Å |
+| `--align` | additionally optimize a small rotation and shift for each tilt angle |
+| `--min-distance` | in Å; atoms closer than this are merged (default 1.8) |
+| `--volume` | also saves the atoms as a volume |
+| `--out` | output directory |
+
+Note: Angles follow the right-hand rule about x (left to right in the images), y (up)
+and z (out of the image, towards the viewer), and describe the rotation of the
+detector, not the particle. A positive tilt thus moves the side of the
+particle facing the viewer up in the image.
+
+The result is saved in `results/final/`:
+
+- `atoms.csv`: position, width (in Å) and amplitude of every atom. Heavier
+  elements have larger amplitudes
+- `transforms.json`: the (optionally optimized) pose of every image.
+- `summary.json`: the number of atoms and the remaining error of every image.
+
+The optimization can also be run from Python:
+
+```python
+import gaussian_splatoms
+
+result = gaussian_splatoms.reconstruct(
+    projections, angles, "results", pixel_size=0.37, align=True)
+atoms = gaussian_splatoms.load_atoms(result)
+```
+
+The default settings were found on FePt nanoparticles with images of 0.37 Å per
+pixel. For very different data, see `model_settings` in
+[`fit.py`](gaussian_splatoms/fit.py).
+
+## Try the example
+
+[`example/example.ipynb`](example/example.ipynb) shows a workflow to simulate
+tilt measurements, fit atoms, and visualize results.
+
+## Citation
+
+If you find these ideas or code useful, please cite our most recent preprint or
+ICCP paper:
+
+```bibtex
+@article{singh2026gaussian,
+  title={Gaussian Splatoms: Direct Atomic Structure Identification in Electron Tomography},
+  author={Singh, Nalini and Chien, Tiffany and Lim, Cedric and McCray, Arthur RC and Ophus, Colin and Waller, Laura},
+  journal={arXiv preprint arXiv:2611.23444},
+  year={2026}
+}
+
 @inproceedings{singh2025gaussian,
   title={A Gaussian Parameterization for Direct Atomic Structure Identification in Electron Tomography},
   author={Singh, Nalini M and Chien, Tiffany and McCray, Arthur RC and Ophus, Colin and Waller, Laura},
