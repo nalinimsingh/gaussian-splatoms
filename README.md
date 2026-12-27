@@ -9,6 +9,8 @@ improves robustness to missing measurements and noise.
 
 Read more in our [paper](https://arxiv.org/abs/2611.23444).
 
+![Gaussian Splatoms reconstructs the atoms of an FePt nanoparticle from experimental tilt images, and compares the result with a conventional reconstruction](assets/gaussian_splatoms_movie_z_16x9.gif)
+
 ## Installation
 
 Requires Linux and an NVIDIA GPU.
